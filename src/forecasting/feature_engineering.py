@@ -40,7 +40,17 @@ def prepare_forecast_input(df: pd.DataFrame, grain: str = "channel") -> pd.DataF
         .reset_index()
     )
 
+    # Apply 4-week rolling average smoothing specifically to Bing to mitigate zero-inflation
+    bing_mask = result["channel"] == "Bing"
+    if bing_mask.any():
+        for col in ["spend", "revenue", "clicks", "impressions", "conversions"]:
+            result.loc[bing_mask, col] = result.loc[bing_mask, col].rolling(4, min_periods=1).mean()
+
+    # Derived metrics
     result["roas"] = result["revenue"] / result["spend"].replace(0, pd.NA)
-    result["roas"] = result["roas"].fillna(0)
+    result["cpc"] = result["spend"] / result["clicks"].replace(0, pd.NA)
+    result["cvr"] = result["conversions"] / result["clicks"].replace(0, pd.NA)
+    
+    result[["roas", "cpc", "cvr"]] = result[["roas", "cpc", "cvr"]].fillna(0)
 
     return result

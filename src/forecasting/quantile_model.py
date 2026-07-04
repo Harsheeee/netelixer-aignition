@@ -11,6 +11,7 @@ QUANTILES = [0.10, 0.50, 0.90]
 FEATURE_COLS = [
     "spend", "month", "quarter", "week_of_year", "is_promo",
     "spend_lag1", "spend_lag4", "spend_rolling4",
+    "roas_lag1", "cpc_lag1", "cvr_lag1"
 ]
 
 
@@ -24,6 +25,9 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
     df["spend_lag1"]     = df["spend"].shift(1).fillna(df["spend"].mean())
     df["spend_lag4"]     = df["spend"].shift(4).fillna(df["spend"].mean())
     df["spend_rolling4"] = df["spend"].rolling(4, min_periods=1).mean()
+    df["roas_lag1"]      = df["roas"].shift(1).fillna(df["roas"].mean())
+    df["cpc_lag1"]       = df["cpc"].shift(1).fillna(df["cpc"].mean())
+    df["cvr_lag1"]       = df["cvr"].shift(1).fillna(df["cvr"].mean())
     return df
 
 
@@ -104,6 +108,9 @@ def simulate_budget(models: dict, planned_spend: float,
         "spend_lag1":      last_row["spend"],
         "spend_lag4":      channel_df["spend"].iloc[-4:].mean(),
         "spend_rolling4":  channel_df["spend"].iloc[-4:].mean(),
+        "roas_lag1":       last_row["roas"],
+        "cpc_lag1":        last_row["cpc"],
+        "cvr_lag1":        last_row["cvr"],
     }
     X_pred = pd.DataFrame([feature_row])
 

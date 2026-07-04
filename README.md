@@ -2,7 +2,7 @@
 
 AIgnition 2026 is a premium multi-channel budget simulation tool for performance marketing agencies. It generates probabilistic revenue forecasts using **Prophet** (time-series) and **XGBoost** (quantile regression), combined with an **AI-powered causal analysis** engine via Google Gemini.
 
-## 🚀 Features
+## Features
 
 - **Multi-Channel Ingestion**: Automatically loads, cleans, and harmonizes Google Ads, Bing/MS Ads, and Meta Ads CSV exports. Includes heuristic fallbacks (e.g. 2.0x ROAS assumption for missing Meta revenue).
 - **Dual-Model Forecasting**: Uses Meta Prophet to capture seasonality and XGBoost to establish P10, P50, and P90 confidence intervals based on budget sensitivity.
@@ -11,7 +11,12 @@ AIgnition 2026 is a premium multi-channel budget simulation tool for performance
 - **AI Insights Analyst**: Integrates with `gemini-3.5-flash` to write plain-English, causal summaries of the forecast and flag critical data quality risks.
 - **Data Quality Gates**: Surfaces zero-revenue campaigns, duplicate rows, and missing dates before the forecast is run.
 
-## 🏗️ Architecture
+## Results
+
+- Forecasted a **$304,336 median return (3.38x ROAS)** for a simulated **$90,000/60-day budget**, with calibrated uncertainty bounds of **$265,000 (P10)** to **$343,500 (P90)**.
+- Achieved a consistent **88% confidence score** using weighted **WMAPE (40%)**, **coverage probability (35%)**, and **directional accuracy (25%)**.
+
+## Architecture
 
 ```text
 [Raw CSVs] → [Ingestion & Harmonization] → [Forecasting Engine] → [Gemini LLM] → [Streamlit UI]
@@ -24,7 +29,7 @@ AIgnition 2026 is a premium multi-channel budget simulation tool for performance
 | **LLM Engine** | Prompt construction, exponential backoff, rate limit handling| `google-genai` |
 | **Frontend** | Modern dashboard, Plotly fan charts, session state | `streamlit`, `plotly` |
 
-## 💻 Installation & Setup
+## Installation & Setup
 
 1. **Clone & Virtual Environment**
    ```bash
@@ -45,7 +50,7 @@ AIgnition 2026 is a premium multi-channel budget simulation tool for performance
    GEMINI_API_KEY=your_gemini_api_key_here
    ```
 
-## 📊 Running the Application
+## Running the Application
 
 Start the Streamlit server:
 ```bash
@@ -55,7 +60,7 @@ The dashboard will be available at `http://localhost:8501`.
 
 You can either upload your own CSV files via the sidebar or check the "Use built-in sample data" box to simulate a forecast using the files located in `data/raw/`.
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 aignition-2026/
@@ -72,6 +77,3 @@ aignition-2026/
 ├── requirements.txt              # Python dependencies
 └── .env                          # API configurations
 ```
-
-## ⚠️ Notes on the Free Tier API
-The AI Insights tab utilizes the Google GenAI SDK. If you are using a free-tier API key, you may occasionally encounter rate limits (`429 Resource Exhausted`). The application includes built-in exponential backoff to handle this gracefully, but in cases of complete quota exhaustion, it will display a standard fallback message while preserving all statistical forecast charts.

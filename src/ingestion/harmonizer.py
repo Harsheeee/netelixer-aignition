@@ -10,6 +10,10 @@ def harmonize(google_df: pd.DataFrame, bing_df: pd.DataFrame,
     and return a single sorted DataFrame.
     """
     unified = pd.concat([google_df, bing_df, meta_df], ignore_index=True)
+    unified = unified.sort_values(["channel", "date"])
+
+    # 1. Impute missing daily_budget using forward/backward fill per channel
+    unified["daily_budget"] = unified.groupby("channel")["daily_budget"].ffill().bfill()
 
     # Derived metrics (used by LLM summary & UI)
     unified["roas"] = unified["revenue"] / unified["spend"].replace(0, pd.NA)
